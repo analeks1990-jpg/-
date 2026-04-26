@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Историческое кино</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0d0b;--bg2:#161410;--bg3:#1e1b17;--gold:#c9a84c;--text:#e8e0d0;--text2:#a89880;--text3:#6b5f52;--border:#2a2520;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:'Jost',sans-serif;font-weight:300;min-height:100vh}
+.hdr{background:linear-gradient(180deg,#000,var(--bg));padding:44px 20px 24px;text-align:center;border-bottom:1px solid var(--border)}
+.hdr-eye{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.hdr-title{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,8vw,48px);font-weight:600;line-height:1.1;margin-bottom:5px}
+.hdr-sub{font-size:12px;color:var(--text2)}
+.stats{display:flex;justify-content:center;gap:24px;margin-top:18px}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--gold);line-height:1}
+.stat-l{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-top:2px;text-align:center}
+.tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tb{flex-shrink:0;padding:13px 17px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text3);font-family:'Jost',sans-serif;font-size:13px;cursor:pointer;white-space:nowrap;-webkit-appearance:none}
+.tb.act{color:var(--gold);border-bottom-color:var(--gold)}
+.ctrl{position:sticky;top:0;z-index:100;background:rgba(14,13,11,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:11px 14px}
+.sw{position:relative;margin-bottom:9px}
+.si{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px;pointer-events:none}
+.sinput{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:9px 11px 9px 34px;font-family:'Jost',sans-serif;font-size:15px;color:var(--text);outline:none;-webkit-appearance:none}
+.sinput::placeholder{color:var(--text3)}
+.sinput:focus{border-color:var(--gold)}
+.fscroll{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:1px}
+.fscroll::-webkit-scrollbar{display:none}
+.fb{flex-shrink:0;padding:5px 13px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--text2);font-family:'Jost',sans-serif;font-size:12px;cursor:pointer;white-space:nowrap;-webkit-appearance:none}
+.fb.act{background:var(--gold);color:#000;border-color:var(--gold);font-weight:500}
+.sec{display:none;padding-bottom:60px}
+.sec.show{display:block}
+.era-lbl{padding:18px 16px 8px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px}
+.era-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+.card{margin:0 12px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.card.hi{display:none}
+.ch{display:flex;align-items:flex-start;gap:11px;padding:13px 13px 11px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.cn{font-family:'Cormorant Garamond',serif;font-size:13px;color:var(--text3);min-width:20px;margin-top:3px;text-align:right}
+.cm{flex:1;min-width:0}
+.ct{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--text);line-height:1.2;margin-bottom:3px}
+.cmt{font-size:11px;color:var(--text3);margin-bottom:6px}
+.cbs{display:flex;gap:5px;flex-wrap:wrap}
+.bg{font-size:10px;padding:2px 7px;border-radius:10px;border:1px solid}
+.b-anc{background:rgba(74,58,120,.2);border-color:rgba(74,58,120,.4);color:#a090d0}
+.b-med{background:rgba(46,94,58,.2);border-color:rgba(46,94,58,.4);color:#70b080}
+.b-ear{background:rgba(120,90,40,.2);border-color:rgba(120,90,40,.4);color:#c0a060}
+.b-mod{background:rgba(30,58,95,.2);border-color:rgba(30,58,95,.4);color:#6090c0}
+.b-xx{background:rgba(95,30,30,.2);border-color:rgba(95,30,30,.4);color:#c07070}
+.b-sov{background:rgba(120,60,20,.2);border-color:rgba(120,60,20,.4);color:#d09060}
+.b-rt{background:rgba(201,168,76,.1);border-color:rgba(201,168,76,.3);color:var(--gold)}
+.sbtn{flex-shrink:0;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;-webkit-appearance:none;transition:all .2s}
+.sbtn.s0{border-color:var(--text3);color:var(--text3)}
+.sbtn.s1{border-color:#c09040;background:rgba(192,144,64,.15);color:#c09040}
+.sbtn.s2{border-color:#4a8a5a;background:rgba(74,138,90,.2);color:#70c080}
+.cb{display:none;padding:11px 13px 13px 44px;border-top:1px solid var(--border)}
+.cb.open{display:block}
+.cp{font-size:11px;color:var(--gold);margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.cp::before{content:'◆';font-size:7px}
+.cd{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:11px}
+.nl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.ni{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-family:'Jost',sans-serif;font-size:13px;color:var(--text);resize:vertical;min-height:58px;outline:none;-webkit-appearance:none}
+.ni::placeholder{color:var(--text3)}
+.ni:focus{border-color:var(--gold)}
+.rrow{display:flex;align-items:center;gap:9px;margin-top:9px}
+.rl{font-size:11px;color:var(--text3)}
+.stars{display:flex;gap:3px}
+.star{font-size:22px;color:var(--border);cursor:pointer;-webkit-appearance:none;background:none;border:none;padding:1px;line-height:1}
+.star.on{color:var(--gold)}
+.rc{margin:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.rh{padding:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.rt{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--text);margin-bottom:2px}
+.rs{font-size:11px;color:var(--text3)}
+.rtog{color:var(--gold);font-size:22px;line-height:1;transition:transform .2s}
+.rtog.open{transform:rotate(45deg)}
+.rb{display:none;border-top:1px solid var(--border)}
+.rb.open{display:block}
+.rstep{display:flex;gap:11px;padding:10px 15px;border-bottom:1px solid var(--border);align-items:flex-start}
+.rstep:last-child{border-bottom:none}
+.rsn{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--gold);min-width:20px;text-align:right;margin-top:1px}
+.rst{font-size:13px;color:var(--text)}
+.rse{font-size:11px;color:var(--text3);margin-top:1px}
+.pw{margin:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:15px}
+.pt{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:13px}
+.pi{margin-bottom:11px}
+.pi:last-child{margin-bottom:0}
+.pr{display:flex;justify-content:space-between;margin-bottom:4px}
+.pn{font-size:13px;color:var(--text2)}
+.pc{font-size:11px;color:var(--text3)}
+.pbg{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.pbf{height:100%;background:var(--gold);border-radius:2px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--gold);color:#000;padding:7px 18px;border-radius:20px;font-size:12px;font-weight:500;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-eye">Личная фильмотека</div>
+  <div class="hdr-title">Историческое кино</div>
+  <div class="hdr-sub">Фильмы и сериалы, расширяющие мировоззрение</div>
+  <div class="stats">
+    <div><div class="stat-n" id="st">0</div><div class="stat-l">Всего</div></div>
+    <div><div class="stat-n" id="sw">0</div><div class="stat-l">Смотрел</div></div>
+    <div><div class="stat-n" id="sg">0</div><div class="stat-l">Смотрю</div></div>
+    <div><div class="stat-n" id="sl">0</div><div class="stat-l">Не смотрел</div></div>
+  </div>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tb act" data-t="films">Фильмы</button>
+  <button class="tb" data-t="series">Сериалы</button>
+  <button class="tb" data-t="soviet">Советское кино</button>
+  <button class="tb" data-t="routes">Маршруты</button>
+  <button class="tb" data-t="progress">Прогресс</button>
+</div>
+
+<div class="ctrl" id="ctrl">
+  <div class="sw"><span class="si">⌕</span><input class="sinput" id="qi" type="search" placeholder="Поиск…" autocomplete="off" autocorrect="off" autocapitalize="off"></div>
+  <div class="fscroll" id="fbar"></div>
+</div>
+
+<div class="sec show" id="sec-films"></div>
+<div class="sec" id="sec-series"></div>
+<div class="sec" id="sec-soviet"></div>
+<div class="sec" id="sec-routes"><div class="era-lbl">4 маршрута хронологического просмотра</div></div>
+<div class="sec" id="sec-progress"><div class="era-lbl">Мой прогресс</div><div class="pw" id="pwrap"></div></div>
+<div class="toast" id="toast">Сохранено</div>
+
+<script>
+// ─── хранилище (работает и без localStorage: Safari Quick Look, файлы) ───
+var S={};
+function sg(id){var k='fc_'+id;try{var v=localStorage.getItem(k);return v?JSON.parse(v):{}}catch(e){return S[k]||{}}}
+function ss(id,d){var k='fc_'+id,v=JSON.stringify(d);try{localStorage.setItem(k,v)}catch(e){}S[k]=v&&JSON.parse(v)}
+function gSt(id){return sg(id).s||''}
+function sSt(id,v){var d=sg(id);d.s=v;ss(id,d)}
+function gNo(id){return sg(id).n||''}
+function sNo(id,v){var d=sg(id);d.n=v;ss(id,d)}
+function gRa(id){return sg(id).r||0}
+function sRa(id,v){var d=sg(id);d.r=v;ss(id,d)}
+
+// ─── данные ───────────────────────────────────────────────────────────────
+var D={
+films:[
+{id:'f01',t:'Гладиатор',y:2000,dir:'Ридли Скотт',r:'Рим',era:'Античность',per:'~180 г. н.э.',route:'Маршрут 3',desc:'Рим эпохи упадка: борьба за власть, гладиаторские бои, политические интриги. Полководец Максимус становится рабом и возвращается как гладиатор.'},
+{id:'f02',t:'Александр',y:2004,dir:'Оливер Стоун',r:'Греция / Персия',era:'Античность',per:'336–323 г. до н.э.',route:'Маршрут 3',desc:'Жизненный путь Александра Македонского — завоевания от Греции до Индии. Грандиозный масштаб, сложный психологический портрет.'},
+{id:'f03',t:'300 спартанцев',y:2006,dir:'Зак Снайдер',r:'Греция',era:'Античность',per:'480 г. до н.э., Фермопилы',route:'Маршрут 3',desc:'Сражение при Фермопилах: 300 спартанцев против армии Персии. Столкновение двух цивилизаций и взглядов на свободу.'},
+{id:'f04',t:'Троя',y:2004,dir:'Вольфганг Петерзен',r:'Греция / Малая Азия',era:'Античность',per:'~1200 г. до н.э., Бронзовый век',route:'Маршрут 3',desc:'Экранизация Илиады: Троянская война, Ахилл, Гектор, падение великого города.'},
+{id:'f05',t:'Агора',y:2009,dir:'Алехандро Аменабар',r:'Египет',era:'Античность',per:'IV в. н.э., закат Рима',route:'Маршрут 3',desc:'Философ Гипатия Александрийская в эпоху гибели античной науки. Честный фильм о столкновении разума и фанатизма.'},
+{id:'f06',t:'Клеопатра',y:1963,dir:'Джозеф Манкевич',r:'Египет / Рим',era:'Античность',per:'51–30 г. до н.э.',route:'Маршрут 3',desc:'Жизнь Клеопатры VII, её союзы с Цезарем и Марком Антонием. Классика жанра с Элизабет Тейлор.'},
+{id:'f07',t:'Спартак',y:1960,dir:'Стэнли Кубрик',r:'Рим',era:'Античность',per:'73–71 г. до н.э.',route:'Маршрут 3',desc:'Восстание рабов под руководством Спартака. Кубрик на историческом материале — история о достоинстве и свободе.'},
+{id:'f08',t:'Храброе сердце',y:1995,dir:'Мэл Гибсон',r:'Шотландия',era:'Средневековье',per:'1297 г.',route:'Маршрут 4',desc:'Уильям Уоллес поднимает Шотландию против английского владычества. История о свободе, жертве и национальной идентичности.'},
+{id:'f09',t:'Жанна д Арк',y:1999,dir:'Люк Бессон',r:'Франция',era:'Средневековье',per:'1429 г., Столетняя война',route:'Маршрут 4',desc:'Путь Орлеанской девы: от крестьянки до военного лидера. Столетняя война и костёр инквизиции.'},
+{id:'f10',t:'Королевство небесное',y:2005,dir:'Ридли Скотт',r:'Крестовые походы',era:'Средневековье',per:'1187 г., Крестовые походы',route:'Маршрут 4',desc:'Осада Иерусалима Саладином. Столкновение цивилизаций без карикатурных злодеев. Смотреть режиссёрскую версию.'},
+{id:'f11',t:'Имя розы',y:1986,dir:'Жан-Жак Анно',r:'Италия',era:'Средневековье',per:'XIV в.',route:'Маршрут 4',desc:'Детективный триллер в монастыре XIV века. Инквизиция, тайные знания. Шон Коннери в лучшей роли.'},
+{id:'f12',t:'Монгол',y:2007,dir:'Сергей Бодров',r:'Монголия / Азия',era:'Средневековье',per:'XII в., Монгольская империя',route:'Маршрут 4',desc:'Юность Чингисхана: как из раба рождался величайший завоеватель в истории.'},
+{id:'f13',t:'Семь самураев',y:1954,dir:'Акира Куросава',r:'Япония',era:'Средневековье',per:'XVI в., период Сэнгоку',route:'',desc:'Куросава. Деревня нанимает воинов против разбойников. Один из величайших фильмов в истории кино.'},
+{id:'f14',t:'Молчание',y:2016,dir:'Мартин Скорсезе',r:'Япония',era:'Раннее Новое время',per:'XVII в., сёгунат Токугава',route:'',desc:'Португальские миссионеры в Японии, гонения на христиан. Философский вопрос о вере и молчании Бога.'},
+{id:'f15',t:'Последний самурай',y:2003,dir:'Эдвард Звик',r:'Япония',era:'Раннее Новое время',per:'1876–1877 гг., эпоха Мэйдзи',route:'',desc:'Американский офицер в Японии в момент модернизации. Столкновение самурайского духа и западной цивилизации.'},
+{id:'f16',t:'Амадей',y:1984,dir:'Милош Форман',r:'Австрия',era:'Раннее Новое время',per:'XVIII в., эпоха Просвещения',route:'',desc:'Зависть, гений и безумие в истории Моцарта и Сальери. Мир придворной музыки и конкуренция таланта.'},
+{id:'f17',t:'Мария королева Шотландии',y:2018,dir:'Жози Рурк',r:'Шотландия / Англия',era:'Раннее Новое время',per:'XVI в., тюдоровская Англия',route:'',desc:'Судьба двух королев — Марии Стюарт и Елизаветы I. Власть, пол, политика.'},
+{id:'f18',t:'Патриот',y:2000,dir:'Роланд Эммерих',r:'США',era:'Раннее Новое время',per:'1776–1781 гг.',route:'',desc:'Война за независимость США: фермер поднимается против британской армии.'},
+{id:'f19',t:'Сирано де Бержерак',y:1990,dir:'Жан-Поль Раппно',r:'Франция',era:'Раннее Новое время',per:'XVII в., Людовик XIV',route:'',desc:'Поэт, воин и оратор — живой портрет эпохи мушкетёров.'},
+{id:'f20',t:'Ганди',y:1982,dir:'Ричард Аттенборо',r:'Индия',era:'XIX и XX вв.',per:'1893–1948 гг.',route:'',desc:'Биография Махатмы Ганди: ненасильственное сопротивление и освобождение Индии. 8 Оскаров.'},
+{id:'f21',t:'Линкольн',y:2012,dir:'Стивен Спилберг',r:'США',era:'XIX и XX вв.',per:'1865 г., Гражданская война США',route:'',desc:'Авраам Линкольн продавливает XIII поправку об отмене рабства. Политическая кухня XIX века изнутри.'},
+{id:'f22',t:'12 лет рабства',y:2013,dir:'Стив МакКуин',r:'США',era:'XIX и XX вв.',per:'1841–1853 гг.',route:'',desc:'Реальная история свободного человека, проданного в рабство. Один из самых честных фильмов об этой эпохе.'},
+{id:'f23',t:'Список Шиндлера',y:1993,dir:'Стивен Спилберг',r:'Польша',era:'XX век',per:'1942–1945 гг., Холокост',route:'Маршрут 2',desc:'Оскар Шиндлер спасает евреев во время Холокоста. Один из главных фильмов о Второй мировой. Обязателен к просмотру.'},
+{id:'f24',t:'Пианист',y:2002,dir:'Роман Полански',r:'Польша',era:'XX век',per:'1939–1945 гг., Варшавское гетто',route:'Маршрут 2',desc:'Выживание польского еврея в Варшавском гетто. Пальма Каннского фестиваля.'},
+{id:'f25',t:'Жизнь прекрасна',y:1997,dir:'Роберто Бениньи',r:'Италия',era:'XX век',per:'1944–1945 гг.',route:'Маршрут 2',desc:'Отец защищает сына от ужасов концлагеря с помощью воображения. Трагедия и красота.'},
+{id:'f26',t:'Апокалипсис сейчас',y:1979,dir:'Ф.Ф. Коппола',r:'Вьетнам',era:'XX век',per:'1960-е гг., Вьетнам',route:'',desc:'Война во Вьетнаме как путешествие в сердце тьмы. Философский антивоенный манифест.'},
+{id:'f27',t:'Спасение рядового Райана',y:1998,dir:'Стивен Спилберг',r:'Европа',era:'XX век',per:'1944 г., Нормандия',route:'Маршрут 2',desc:'Высадка в Нормандии. Первые 20 минут изменили кинематограф. Анатомия войны без романтики.'},
+{id:'f28',t:'Дюнкерк',y:2017,dir:'Кристофер Нолан',r:'Франция / Англия',era:'XX век',per:'1940 г.',route:'Маршрут 2',desc:'Эвакуация британских войск: три точки зрения, три временных линии. Нолан меняет язык военного кино.'},
+{id:'f29',t:'1917',y:2019,dir:'Сэм Мендес',r:'Западный фронт',era:'XX век',per:'1917 г., Первая мировая',route:'Маршрут 2',desc:'Два солдата пересекают линию фронта. Снято как один непрерывный кадр. Физическое ощущение войны.'},
+{id:'f30',t:'Нюрнберг',y:2023,dir:'Николай Лебедев',r:'Германия',era:'XX век',per:'1945–1946 гг.',route:'Маршрут 2',desc:'Нюрнбергский процесс: исторический суд над нацизмом. Российский фильм высокого уровня о финальной точке войны.'}
+],
+series:[
+{id:'s01',t:'Рим',y:'2005–2007',dir:'HBO',r:'Рим',era:'Античность',per:'49 г. до н.э. — 27 г. н.э.',route:'Маршрут 3',desc:'Жизнь Рима эпохи Цезаря и Августа изнутри: политика, быт, интриги, война. Один из лучших исторических сериалов в истории.'},
+{id:'s02',t:'Спартак',y:'2010–2013',dir:'Starz',r:'Рим',era:'Античность',per:'73–71 г. до н.э.',route:'Маршрут 3',desc:'Гладиаторское восстание в деталях — жестоко, зрелищно, исторически насыщенно. Мир Рима через глаза рабов.'},
+{id:'s03',t:'Варвары',y:'2020–2022',dir:'Netflix',r:'Германия / Рим',era:'Античность',per:'9 г. н.э., Тевтобургский лес',route:'Маршрут 3',desc:'Германские племена против Рима: битва в Тевтобургском лесу. Немецкое производство с высокой исторической достоверностью.'},
+{id:'s04',t:'Викинги',y:'2013–2020',dir:'History Channel',r:'Скандинавия',era:'Средневековье',per:'IX–X вв.',route:'Маршрут 4',desc:'Рагнар Лодброк, набеги, открытие Америки, столкновение с христианством. Лучшее погружение в эпоху викингов.'},
+{id:'s05',t:'Последнее королевство',y:'2015–2022',dir:'BBC',r:'Англия',era:'Средневековье',per:'IX–X вв.',route:'Маршрут 4',desc:'Борьба саксов против данов. Становление Англии как государства. Исторически точный и захватывающий.'},
+{id:'s06',t:'Медичи',y:'2016–2019',dir:'RAI / Netflix',r:'Италия',era:'Средневековье',per:'XV в., Возрождение',route:'Маршрут 4',desc:'Возрождение через призму банкирской династии Медичи: искусство, власть, религия, деньги.'},
+{id:'s07',t:'Марко Поло',y:'2014–2016',dir:'Netflix',r:'Азия / Монголия',era:'Средневековье',per:'XIII в., Монгольская империя',route:'Маршрут 4',desc:'Путешествие Марко Поло ко двору Хубилай-хана. Монгольская империя на пике величия.'},
+{id:'s08',t:'Мастера меча (Knightfall)',y:'2017–2019',dir:'History Channel',r:'Франция',era:'Средневековье',per:'XIV в., тамплиеры',route:'Маршрут 4',desc:'Гибель ордена тамплиеров: тайны, уничтожение ордена Филиппом IV.'},
+{id:'s09',t:'Викинги: Вальгалла',y:'2022–2024',dir:'Netflix',r:'Скандинавия',era:'Средневековье',per:'XI в.',route:'',desc:'Продолжение Викингов: XI в., Лейф Эрикссон, гибель норманнского мира, путь в Америку.'},
+{id:'s10',t:'Тюдоры',y:'2007–2010',dir:'Showtime',r:'Англия',era:'Раннее Новое время',per:'XVI в., тюдоровская Англия',route:'',desc:'Правление Генриха VIII: реформация, казни, дипломатия тюдоровского двора.'},
+{id:'s11',t:'Борджиа',y:'2011–2013',dir:'Showtime',r:'Италия',era:'Раннее Новое время',per:'XV–XVI вв., папский Рим',route:'Маршрут 4',desc:'Папа Александр VI и клан Борджиа: коррупция, власть и яд в Ватикане.'},
+{id:'s12',t:'Версаль',y:'2015–2018',dir:'Canal+',r:'Франция',era:'Раннее Новое время',per:'XVII в., Людовик XIV',route:'',desc:'Двор Людовика XIV: строительство Версаля, интриги, аристократическое общество.'},
+{id:'s13',t:'Сёгун (2024)',y:2024,dir:'FX / Hulu',r:'Япония',era:'Раннее Новое время',per:'1600 г., эпоха Сэнгоку',route:'Маршрут 4',desc:'Феодальная Япония XVI–XVII вв. Высочайшая культурная достоверность. Лучший исторический сериал последних лет.'},
+{id:'s14',t:'Пришелец (Outlander)',y:'2014–2023',dir:'Starz',r:'Шотландия',era:'Раннее Новое время',per:'XVIII в., якобиты',route:'',desc:'Шотландия XVIII века: якобиты, клановые войны, быт и культура.'},
+{id:'s15',t:'Чёрные паруса',y:'2014–2017',dir:'Starz',r:'Карибы',era:'Раннее Новое время',per:'XVIII в., золотой век пиратства',route:'',desc:'Золотой век пиратства: Нассау начала XVIII в. Приквел к Острову сокровищ.'},
+{id:'s16',t:'Корона',y:'2016–2023',dir:'Netflix',r:'Великобритания',era:'XIX и XX вв.',per:'1947–2000-е гг.',route:'',desc:'70 лет британской истории через призму монархии. Черчилль, холодная война, крах империи.'},
+{id:'s17',t:'Острые козырьки',y:'2013–2022',dir:'BBC',r:'Англия',era:'XIX и XX вв.',per:'1920–1930-е гг.',route:'',desc:'Бирмингем 1920-х: преступный клан Шелби на фоне реальных политических событий.'},
+{id:'s18',t:'Чернобыль',y:2019,dir:'HBO',r:'СССР',era:'XIX и XX вв.',per:'1986 г., авария на ЧАЭС',route:'Маршрут 2',desc:'HBO. Катастрофа 1986 года. Один из лучших мини-сериалов — документальная точность и моральная глубина.'},
+{id:'s19',t:'Deutschland 83',y:'2015–2020',dir:'RTL / AMC',r:'Германия',era:'XIX и XX вв.',per:'1983–1989 гг., холодная война',route:'Маршрут 2',desc:'Шпионский сериал в ГДР эпохи холодной войны — жизнь по обе стороны Берлинской стены.'},
+{id:'s20',t:'The Knick',y:'2014–2015',dir:'Cinemax',r:'США',era:'XIX и XX вв.',per:'1900-е гг.',route:'',desc:'Нью-Йорк 1900-х: рождение современной хирургии, наркотики и расизм в медицине.'}
+],
+soviet:[
+{id:'ru01',t:'Броненосец Потёмкин',y:1925,dir:'Сергей Эйзенштейн',r:'Одесса',era:'Революция',per:'1905 г.',route:'Маршрут 1',desc:'Одна из величайших картин в истории кино. Одесская лестница — икона кинематографа. Восстание на крейсере в революцию 1905 г.'},
+{id:'ru02',t:'Александр Невский',y:1938,dir:'Сергей Эйзенштейн',r:'Русь / Прибалтика',era:'Средневековье',per:'1242 г., Ледовое побоище',route:'Маршрут 1',desc:'Эйзенштейн. Ледовое побоище: новгородский князь против Тевтонского ордена.'},
+{id:'ru03',t:'Иван Грозный',y:1944,dir:'Сергей Эйзенштейн',r:'Русское царство',era:'Российская история',per:'1547–1584 гг.',route:'Маршрут 1',desc:'Психология власти и тирании. Безупречная визуальная стилистика — шедевр мирового кино.'},
+{id:'ru04',t:'Андрей Рублёв',y:1966,dir:'Андрей Тарковский',r:'Русь',era:'Средневековье',per:'~1400–1430 гг., раздробленная Русь',route:'Маршрут 1',desc:'Тарковский. Иконописец в XV веке: татарские набеги, духовный поиск. Один из величайших фильмов в истории.'},
+{id:'ru05',t:'Война и мир',y:1966,dir:'Сергей Бондарчук',r:'Россия',era:'Российская история',per:'1805–1812 гг., Наполеон',route:'Маршрут 1',desc:'Грандиозная экранизация Толстого. Оскар 1969 года. Бородино, жизнь дворянской России.'},
+{id:'ru06',t:'Летят журавли',y:1957,dir:'Михаил Калатозов',r:'СССР',era:'Великая Отечественная',per:'1941–1945 гг.',route:'Маршрут 2',desc:'Пальма Каннского фестиваля. Тихий, личный взгляд на то, что делает война с людьми.'},
+{id:'ru07',t:'Судьба человека',y:1959,dir:'Сергей Бондарчук',r:'СССР / Германия',era:'Великая Отечественная',per:'1941–1945 гг.',route:'Маршрут 2',desc:'По Шолохову: плен, потери, возвращение. Портрет целого поколения через одну судьбу.'},
+{id:'ru08',t:'Живые и мёртвые',y:1964,dir:'Александр Столпер',r:'СССР',era:'Великая Отечественная',per:'1941 г., начало ВОВ',route:'Маршрут 2',desc:'По Симонову. 1941 год, первые месяцы войны: растерянность, отступление. Без пафоса.'},
+{id:'ru09',t:'Они сражались за Родину',y:1975,dir:'Сергей Бондарчук',r:'СССР',era:'Великая Отечественная',per:'1942 г., отступление к Сталинграду',route:'Маршрут 2',desc:'Отступление к Сталинграду. Человеческий, не пафосный взгляд на войну. По Шолохову.'},
+{id:'ru10',t:'Белое солнце пустыни',y:1970,dir:'Владимир Мотыль',r:'Средняя Азия',era:'Революция',per:'1919–1920 гг., Гражданская война',route:'Маршрут 1',desc:'Культовый советский вестерн о столкновении эпох и цивилизаций в Средней Азии.'},
+{id:'ru11',t:'Иди и смотри',y:1985,dir:'Элем Климов',r:'Белоруссия',era:'Великая Отечественная',per:'1943 г., оккупация Белоруссии',route:'Маршрут 2',desc:'Белоруссия 1943 г., карательные операции нацистов. Один из самых важных фильмов о войне в истории кино. Обязателен.'},
+{id:'ru12',t:'Утомлённые солнцем',y:1994,dir:'Никита Михалков',r:'СССР',era:'Советская эпоха',per:'1936 г., сталинские репрессии',route:'Маршрут 1',desc:'1936 год, репрессии: сталинская эпоха через личную трагедию. Оскар 1994 года.'},
+{id:'ru13',t:'Брестская крепость',y:2010,dir:'Александр Котт',r:'СССР',era:'Великая Отечественная',per:'1941 г., первые дни ВОВ',route:'Маршрут 2',desc:'Первые дни войны, оборона Брестской крепости: документально точно и эмоционально мощно.'},
+{id:'ru14',t:'Сталинград',y:2013,dir:'Фёдор Бондарчук',r:'СССР',era:'Великая Отечественная',per:'1942–1943 гг., Сталинградская битва',route:'Маршрут 2',desc:'Блокбастер о Сталинградской битве. Зрелищно, масштабно, с человеческими историями внутри.'},
+{id:'ru15',t:'Адмиралъ',y:2008,dir:'Андрей Кравчук',r:'Россия',era:'Революция',per:'1917–1920 гг., Гражданская война',route:'Маршрут 1',desc:'Судьба адмирала Колчака в Гражданской войне. Взгляд на белую сторону — редкость для российского кино.'},
+{id:'ru16',t:'Царь',y:2009,dir:'Павел Лунгин',r:'Россия',era:'Российская история',per:'1560-е гг., опричнина',route:'Маршрут 1',desc:'Лунгин. Иван Грозный и митрополит Филипп: тирания, вера и совесть. Жёсткое кино.'},
+{id:'ru17',t:'1612',y:2007,dir:'Владимир Хотиненко',r:'Россия',era:'Российская история',per:'1612 г., Смутное время',route:'Маршрут 1',desc:'Смутное время: польская интервенция, народное ополчение Минина и Пожарского.'},
+{id:'ru18',t:'Коловрат',y:2017,dir:'Иван Шурховецкий',r:'Россия',era:'Средневековье',per:'1237 г., монгольское нашествие',route:'Маршрут 1',desc:'Монгольское нашествие на Рязань. Легенда о Евпатии Коловрате.'},
+{id:'ru19',t:'Нюрнберг 2023',y:2023,dir:'Николай Лебедев',r:'Германия / Европа',era:'Великая Отечественная',per:'1945–1946 гг., Нюрнбергский процесс',route:'Маршрут 2',desc:'Нюрнбергский процесс: исторический суд над нацизмом через судьбы людей.'}
+]};
+
+var RD=[
+{title:'Маршрут 1 — История России и СССР',sub:'15 фильмов · Средневековье → 1943 г.',steps:[
+['1','Викинг (2016)','Крещение Руси, 988 г.'],['2','Коловрат (2017)','Монгольское нашествие, 1237 г.'],
+['3','Александр Невский (1938)','Ледовое побоище, 1242 г.'],['4','Андрей Рублёв (1966)','Русь XV века'],
+['5','Иван Грозный (1944)','XVI в., опричнина'],['6','Царь (2009)','XVI в., митрополит Филипп'],
+['7','1612 (2007)','Смутное время'],['8','Война и мир (1966)','Наполеон, Бородино, 1812 г.'],
+['9','Броненосец Потёмкин (1925)','Революция 1905 г.'],['10','Адмиралъ (2008)','Гражданская война'],
+['11','Белое солнце пустыни (1970)','Средняя Азия, 1919 г.'],['12','Утомлённые солнцем (1994)','Репрессии, 1936 г.'],
+['13','Живые и мёртвые (1964)','1941 г., начало войны'],['14','Иди и смотри (1985)','Белоруссия, 1943 г.'],
+['15','Сталинград (2013)','Сталинградская битва']
+]},
+{title:'Маршрут 2 — Мировые войны XX века',sub:'12 позиций · ПМВ → холодная война',steps:[
+['1','1917 (2019)','Первая мировая война'],['2','Летят журавли (1957)','Советский тыл и фронт'],
+['3','Брестская крепость (2010)','22 июня 1941 г.'],['4','Иди и смотри (1985)','Оккупация Белоруссии'],
+['5','Список Шиндлера (1993)','Холокост, Польша'],['6','Пианист (2002)','Варшавское гетто'],
+['7','Дюнкерк (2017)','Эвакуация 1940 г.'],['8','Спасение рядового Райана (1998)','Нормандия, 1944 г.'],
+['9','Жизнь прекрасна (1997)','Концлагерь'],['10','Нюрнберг (2023)','Суд над нацизмом'],
+['11','Чернобыль — сериал (2019)','Катастрофа 1986 г.'],['12','Deutschland 83 — сериал','Холодная война, ГДР']
+]},
+{title:'Маршрут 3 — Античность',sub:'10 позиций · Греция, Рим, Египет',steps:[
+['1','Троя (2004)','~1200 г. до н.э., Бронзовый век'],['2','300 спартанцев (2006)','Фермопилы, 480 г. до н.э.'],
+['3','Александр (2004)','Завоевания, 336–323 г. до н.э.'],['4','Спартак (1960)','Восстание рабов, 73–71 г. до н.э.'],
+['5','Клеопатра (1963)','Птолемеевский Египет'],['6','Рим — сериал (2005)','От Цезаря до Августа'],
+['7','Варвары — сериал (2020)','Тевтобургский лес, 9 н.э.'],['8','Гладиатор (2000)','Рим, 180 г. н.э.'],
+['9','Агора (2009)','Закат античности, IV в. н.э.'],['10','Андрей Рублёв (1966)','Переход в Средневековье']
+]},
+{title:'Маршрут 4 — Средневековье и власть',sub:'10 позиций · Европа и Азия',steps:[
+['1','Монгол (2007)','Юность Чингисхана, XII в.'],['2','Марко Поло — сериал','Двор Хубилай-хана, XIII в.'],
+['3','Королевство небесное (2005)','Крестовые походы, 1187 г.'],['4','Храброе сердце (1995)','Шотландское восстание, 1297 г.'],
+['5','Викинги — сериал (2013)','Скандинавия, IX в.'],['6','Имя розы (1986)','Монастырь XIV века'],
+['7','Жанна д Арк (1999)','Столетняя война, 1429 г.'],['8','Медичи — сериал (2016)','Ренессанс, XV в.'],
+['9','Борджиа — сериал (2011)','Папский Рим, XV–XVI в.'],['10','Сёгун — сериал (2024)','Феодальная Япония, 1600 г.']
+]}
+];
+
+var FIL={films:['Все','Античность','Средневековье','Раннее Новое время','XIX и XX вв.','XX век'],
+series:['Все','Античность','Средневековье','Раннее Новое время','XIX и XX вв.'],
+soviet:['Все','Средневековье','Российская история','Революция','Советская эпоха','Великая Отечественная']};
+
+var IC={'':'○','смотрю':'◎','смотрел':'●'};
+var ICL={'':'s0','смотрю':'s1','смотрел':'s2'};
+var CY=['','смотрю','смотрел'];
+
+function ec(e){
+  if(e==='Античность')return 'b-anc';
+  if(e==='Средневековье')return 'b-med';
+  if(e==='Раннее Новое время')return 'b-ear';
+  if(e==='XIX и XX вв.'||e==='Российская история'||e==='Советская эпоха')return 'b-mod';
+  if(e==='XX век')return 'b-xx';
+  return 'b-sov';
+}
+
+function buildCards(items){
+  var eras=[],seen={};
+  items.forEach(function(f){if(!seen[f.era]){seen[f.era]=1;eras.push(f.era);}});
+  var h='';
+  eras.forEach(function(era){
+    var g=items.filter(function(f){return f.era===era;});
+    h+='<div class="era-lbl">'+era+'</div>';
+    g.forEach(function(f,i){
+      var s=gSt(f.id),ra=gRa(f.id);
+      var stars='';for(var n=1;n<=5;n++)stars+='<button class="star'+(ra>=n?' on':'')+'" onclick="doRa(event,\''+f.id+'\','+n+')">&#9733;</button>';
+      h+='<div class="card" id="c-'+f.id+'" data-era="'+f.era+'" data-q="'+(f.t+' '+f.dir+' '+(f.per||'')).toLowerCase()+'">'
+        +'<div class="ch" onclick="tog(\''+f.id+'\')">'
+        +'<div class="cn">'+(i+1)+'</div>'
+        +'<div class="cm"><div class="ct">'+f.t+'</div>'
+        +'<div class="cmt">'+f.y+' &middot; '+f.dir+'</div>'
+        +'<div class="cbs"><span class="bg '+ec(f.era)+'">'+f.era+'</span>'+(f.route?'<span class="bg b-rt">'+f.route+'</span>':'')+'</div></div>'
+        +'<button class="sbtn '+ICL[s]+'" id="sb-'+f.id+'" onclick="cyc(event,\''+f.id+'\')">'+IC[s]+'</button>'
+        +'</div>'
+        +'<div class="cb" id="b-'+f.id+'">'
+        +(f.per?'<div class="cp">'+f.per+'</div>':'')
+        +'<div class="cd">'+f.desc+'</div>'
+        +'<div class="nl">Мои заметки</div>'
+        +'<textarea class="ni" placeholder="Впечатления после просмотра…" onchange="doNo(\''+f.id+'\',this.value)">'+gNo(f.id)+'</textarea>'
+        +'<div class="rrow"><span class="rl">Рейтинг</span><div class="stars">'+stars+'</div></div>'
+        +'</div></div>';
+    });
+  });
+  return h;
+}
+
+var AT='films',AF='Все',AQ='';
+
+function render(){
+  document.getElementById('sec-films').innerHTML=buildCards(D.films);
+  document.getElementById('sec-series').innerHTML=buildCards(D.series);
+  document.getElementById('sec-soviet').innerHTML=buildCards(D.soviet);
+  buildRoutes();
+  setFbar('films');
+  applyF();
+  updStats();
+}
+
+function applyF(){
+  var sec=document.getElementById('sec-'+AT);if(!sec)return;
+  var q=AQ.toLowerCase();
+  sec.querySelectorAll('.card').forEach(function(c){
+    var mF=AF==='Все'||c.dataset.era===AF;
+    var mQ=!q||(c.dataset.q||'').indexOf(q)>=0;
+    c.classList.toggle('hi',!(mF&&mQ));
+  });
+  sec.querySelectorAll('.era-lbl').forEach(function(l){
+    var s=l.nextElementSibling,v=false;
+    while(s&&!s.classList.contains('era-lbl')){if(!s.classList.contains('hi'))v=true;s=s.nextElementSibling;}
+    l.style.display=v?'':'none';
+  });
+}
+
+function tog(id){var b=document.getElementById('b-'+id);if(b)b.classList.toggle('open');}
+
+function cyc(e,id){
+  e.stopPropagation();
+  var cur=gSt(id),nx=CY[(CY.indexOf(cur)+1)%3];
+  sSt(id,nx);
+  var btn=document.getElementById('sb-'+id);
+  if(btn){btn.className='sbtn '+ICL[nx];btn.textContent=IC[nx];}
+  updStats();toast();
+}
+
+function doNo(id,v){sNo(id,v);toast();}
+function doRa(e,id,r){
+  e.stopPropagation();sRa(id,r);
+  var c=document.getElementById('c-'+id);
+  if(c)c.querySelectorAll('.star').forEach(function(s,i){s.classList.toggle('on',i<r);});
+  toast();
+}
+
+function updStats(){
+  var all=D.films.concat(D.series).concat(D.soviet);
+  var w=0,g=0;
+  all.forEach(function(f){var s=gSt(f.id);if(s==='смотрел')w++;else if(s==='смотрю')g++;});
+  document.getElementById('st').textContent=all.length;
+  document.getElementById('sw').textContent=w;
+  document.getElementById('sg').textContent=g;
+  document.getElementById('sl').textContent=all.length-w-g;
+}
+
+function setFbar(tab){
+  var fs=FIL[tab]||['Все'];
+  document.getElementById('fbar').innerHTML=fs.map(function(f){
+    return '<button class="fb'+(f===AF?' act':'')+'" onclick="setF(\''+f+'\')">'+f+'</button>';
+  }).join('');
+}
+
+function setF(f){
+  AF=f;
+  document.querySelectorAll('.fb').forEach(function(b){b.classList.toggle('act',b.textContent===f);});
+  applyF();
+}
+
+function buildRoutes(){
+  var sec=document.getElementById('sec-routes');
+  sec.innerHTML='<div class="era-lbl">4 маршрута хронологического просмотра</div>';
+  RD.forEach(function(r,i){
+    var steps=r.steps.map(function(s){
+      return '<div class="rstep"><div class="rsn">'+s[0]+'</div><div><div class="rst">'+s[1]+'</div><div class="rse">'+s[2]+'</div></div></div>';
+    }).join('');
+    sec.innerHTML+='<div class="rc"><div class="rh" onclick="togR('+i+')">'
+      +'<div><div class="rt">'+r.title+'</div><div class="rs">'+r.sub+'</div></div>'
+      +'<div class="rtog" id="rt-'+i+'">+</div></div>'
+      +'<div class="rb" id="rb-'+i+'">'+steps+'</div></div>';
+  });
+}
+
+function togR(i){
+  var b=document.getElementById('rb-'+i),t=document.getElementById('rt-'+i);
+  var o=b.classList.toggle('open');t.classList.toggle('open',o);t.textContent=o?'×':'+';
+}
+
+function buildProg(){
+  var all=D.films.concat(D.series).concat(D.soviet);
+  var gs=[
+    {n:'Все фильмы',it:D.films},{n:'Все сериалы',it:D.series},{n:'Советское кино',it:D.soviet},
+    {n:'Маршрут 1',it:all.filter(function(f){return f.route==='Маршрут 1';})},
+    {n:'Маршрут 2',it:all.filter(function(f){return f.route==='Маршрут 2';})},
+    {n:'Маршрут 3',it:all.filter(function(f){return f.route==='Маршрут 3';})},
+    {n:'Маршрут 4',it:all.filter(function(f){return f.route==='Маршрут 4';})}
+  ];
+  var h='<div class="pt">Прогресс по категориям</div>';
+  gs.forEach(function(g){
+    var tot=g.it.length,w=g.it.filter(function(f){return gSt(f.id)==='смотрел';}).length;
+    var pct=tot?Math.round(w/tot*100):0;
+    h+='<div class="pi"><div class="pr"><span class="pn">'+g.n+'</span><span class="pc">'+w+'/'+tot+' &middot; '+pct+'%</span></div>'
+      +'<div class="pbg"><div class="pbf" style="width:'+pct+'%"></div></div></div>';
+  });
+  document.getElementById('pwrap').innerHTML=h;
+}
+
+var toastT=null;
+function toast(){
+  var n=document.getElementById('toast');n.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(function(){n.classList.remove('show');},1400);
+}
+
+document.getElementById('tabs').querySelectorAll('.tb').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.dataset.t;
+    document.querySelectorAll('.tb').forEach(function(x){x.classList.remove('act');});
+    document.querySelectorAll('.sec').forEach(function(x){x.classList.remove('show');});
+    b.classList.add('act');document.getElementById('sec-'+t).classList.add('show');
+    AT=t;AF='Все';AQ='';
+    document.getElementById('qi').value='';
+    var sc=['films','series','soviet'].indexOf(t)>=0;
+    document.getElementById('ctrl').style.display=sc?'':'none';
+    if(sc)setFbar(t);
+    applyF();
+    if(t==='progress')buildProg();
+    window.scrollTo(0,0);
+  });
+});
+
+document.getElementById('qi').addEventListener('input',function(e){AQ=e.target.value;applyF();});
+
+render();
+</script>
+</body>
+</html>
